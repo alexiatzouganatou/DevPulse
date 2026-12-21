@@ -1,0 +1,11 @@
+import {Pool} from 'pg';
+import express from 'express';
+import {readFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {createApp} from './app';
+if(!process.env.DATABASE_URL)throw new Error('DATABASE_URL is required');
+const pool=new Pool({connectionString:process.env.DATABASE_URL});
+await pool.query(await readFile(new URL('./schema.sql',import.meta.url),'utf8'));
+const app=createApp(pool);app.use(express.static(resolve('dist')));app.get('/',(_req,res)=>res.sendFile(resolve('dist/index.html')));
+const server=app.listen(Number(process.env.PORT??3000),'0.0.0.0',()=>console.log('DevPulse running'));
+process.on('SIGTERM',()=>server.close(()=>void pool.end()));

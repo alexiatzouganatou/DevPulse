@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: devpulse
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
+      - key: DATABASE_URL
+        fromDatabase:
+          name: devpulse-db
+          property: connectionString
+databases:
+  - name: devpulse-db
+    plan: free
+    databaseName: devpulse
